@@ -37,6 +37,13 @@ Emails and SMS are not sent. Each user reads theirs on the **Messages** page, an
 Reminders are checked every minute. The demo data includes a booking within 24 hours (client
 `client2@example.com`, photographer `marcus@example.com`), so reminders appear on the first start.
 
+## Calendar sync and reviews
+
+- **Calendar sync** (photographer, **Bookings → Calendar**): a private `.ics` feed address plus a file
+  download. Apple Calendar on the same computer can subscribe to it. Google Calendar can only subscribe
+  to a public address, so on a local install import the downloaded file.
+- **Reviews** (client): open a completed booking. In the demo data, `client@example.com` has one waiting.
+
 ## Scripts
 
 | Command | Purpose |
@@ -57,4 +64,5 @@ Deliberately left out of the MVP.
 | Hide registered emails at signup | Signup says when an email already has an account (login does not) | Email verification, with the same response for new and existing addresses |
 | Payment recovery | A crash between charging and saving would leave a charge without a booking; a failed refund is not retried | The provider's idempotency keys and webhooks, or authorise first and capture after saving |
 | Background jobs | Reminders run on a timer inside the single API process | A shared job queue, needed once there are several servers |
+| Calendar sync | One-way: Lenslink to the calendar. The feed address cannot be reset | OAuth for two-way sync that also blocks busy times, and a "new address" button |
 | Automated UI tests | Only server and business rules are tested; screens are checked by hand | Browser tests for the booking and dashboard flows |

@@ -58,6 +58,11 @@ All decisions were proposed with AI help and approved by me before implementatio
 | C27 | What "booking details" means on the public page | Status, date, time, length, address, both names and the masked phone. Not the note, prices or emails | Enough for a venue or planner, without private or financial data |
 | C28 | Where mocked messages can be read | A *Messages* page per user, plus the server console | Reviewers can check notifications without a mail provider |
 
+| C29 | How cancelled and declined bookings appear | Removed from the dashboard and synced calendars, kept in history. Share links still open and show the new status | A venue holding the link learns the session is off |
+| C30 | What calendar "sync" means and shares | One-way: a secret `.ics` feed URL per photographer, plus file download. Events carry the client name, location, note and a booking link, never the phone | Works with both calendars without OAuth setup; keeps the phone number out of third-party servers |
+| C31 | Review rules | One per completed booking, 1–5 stars and up to 500 characters, final | Smallest rule set that prevents repeat or rewritten reviews |
+| C32 | Who sees reviews | Clients see each photographer's average and reviews, signed with the reviewer's first name | Helps choosing without publishing full names |
+
 ## Questions I would ask the client
 1. Should a booking be binding immediately, or only after the photographer accepts it?
 2. Does the public link really need the client's phone number?
