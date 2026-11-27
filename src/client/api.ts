@@ -1,6 +1,8 @@
 export class ApiError extends Error {
   constructor(
     message: string,
+    /** HTTP status, or 0 if the server could not be reached. */
+    readonly status = 0,
     readonly fields: Record<string, string[] | undefined> = {},
   ) {
     super(message);
@@ -21,7 +23,7 @@ export async function api<T>(path: string, options: { method?: string; body?: un
 
   const data = await response.json().catch(() => null);
   if (!response.ok || data === null) {
-    throw new ApiError(data?.error ?? "Something went wrong. Please try again.", data?.fields);
+    throw new ApiError(data?.error ?? "Something went wrong. Please try again.", response.status, data?.fields);
   }
   return data as T;
 }

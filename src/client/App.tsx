@@ -1,5 +1,6 @@
 import { Link, Navigate, Route, Routes } from "react-router";
 import { useAuth } from "./auth";
+import { BookingPage } from "./pages/BookingPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PhotographerPage } from "./pages/photographer/PhotographerPage";
 import { PhotographersPage } from "./pages/PhotographersPage";
@@ -66,6 +67,7 @@ function AppRoutes() {
           <Route path="/setup" element={<SetupPage />} />
         </>
       )}
+      <Route path="/bookings/:id" element={<BookingPage />} />
       {/* Logging in updates `user`, which redirects away from these pages. */}
       <Route path="/login" element={<Navigate to="/" replace />} />
       <Route path="/signup" element={<Navigate to="/" replace />} />

@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import type { Photographer } from "../../../shared/photographer";
 import { Loading, Select } from "../../components/ui";
-import { formatLength, formatMoney, formatTime } from "../../format";
+import { formatLength, formatMoney } from "../../format";
 import { useApi } from "../../useApi";
+import { BookingForm } from "./BookingForm";
 import { SlotPicker } from "./SlotPicker";
 
 export function PhotographerPage() {
@@ -17,6 +18,8 @@ export function PhotographerPage() {
 function Profile({ photographer }: { photographer: Photographer }) {
   const [length, setLength] = useState(photographer.sessionLengths[0] ?? 60);
   const [startsAt, setStartsAt] = useState<string>();
+  /** Increases to reload the open times after a booking conflict. */
+  const [slotsVersion, setSlotsVersion] = useState(0);
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
@@ -46,17 +49,21 @@ function Profile({ photographer }: { photographer: Photographer }) {
       </Select>
       <p className="text-sm text-slate-600">Times are shown in the photographer's time zone ({photographer.timezone}).</p>
       <SlotPicker
-        key={length}
+        key={`${length}-${slotsVersion}`}
         photographer={photographer}
         length={length}
         selected={startsAt}
         onSelect={setStartsAt}
       />
-      {startsAt && (
-        <p className="rounded-md bg-slate-100 p-3 text-sm">
-          Selected {formatTime(startsAt, photographer.timezone)}. The booking form is coming next.
-        </p>
-      )}
+      <BookingForm
+        photographer={photographer}
+        length={length}
+        startsAt={startsAt}
+        onConflict={() => {
+          setStartsAt(undefined);
+          setSlotsVersion((version) => version + 1);
+        }}
+      />
     </div>
   );
 }
