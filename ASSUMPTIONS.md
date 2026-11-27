@@ -13,9 +13,9 @@ All decisions were proposed with AI help and approved by me before implementatio
 
 ### C2. Public share link vs. privacy
 - **Problem:** §7 shows the address, time and client phone number without login, and gives `/booking/1234` as the example. Sequential IDs can be enumerated.
-- **Decision:** the link is `/booking/<random 128-bit token>`, read-only and `noindex`.
-- **Why:** it still meets "anyone with the link" without exposing every booking to anyone who counts upwards.
-- **Open:** whether the phone number is shown in full or masked.
+- **Decision:** the link is `/booking/<random 128-bit token>`, read-only and `noindex`. The phone number is masked: only its last 4 digits are shown.
+- **Why:** it still meets "anyone with the link" without exposing every booking to anyone who counts upwards. Links get forwarded to venues and planners, so a full phone number would spread beyond the client's control.
+- **Trade-off:** this departs from §7, which asks for the client's phone number. A venue cannot call the client from this page.
 
 ### C3. "Everything is required" vs. the time box
 - **Problem:** §8 requires everything (plus calendar sync, SMS and reviews) while §1 prefers a smaller scope done well.
