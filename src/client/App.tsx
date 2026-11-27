@@ -1,6 +1,9 @@
 import { Link, Navigate, Route, Routes } from "react-router";
 import { useAuth } from "./auth";
 import { LoginPage } from "./pages/LoginPage";
+import { PhotographerPage } from "./pages/photographer/PhotographerPage";
+import { PhotographersPage } from "./pages/PhotographersPage";
+import { SetupPage } from "./pages/setup/SetupPage";
 import { SignupPage } from "./pages/SignupPage";
 
 export function App() {
@@ -13,7 +16,12 @@ export function App() {
           Lenslink
         </Link>
         {user && (
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            {user.role === "photographer" && (
+              <Link to="/setup" className="text-indigo-700 underline">
+                Profile & availability
+              </Link>
+            )}
             <span>
               {user.name} · {user.role}
             </span>
@@ -24,20 +32,44 @@ export function App() {
         )}
       </header>
       <main className="mx-auto max-w-4xl p-4">
-        <Routes>
-          <Route path="/" element={user ? <Home /> : <Navigate to="/login" replace />} />
-          {/* Logging in updates `user`, which redirects away from these pages. */}
-          <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
-          <Route path="/signup" element={user ? <Navigate to="/" replace /> : <SignupPage />} />
-          <Route path="*" element={<p>Page not found.</p>} />
-        </Routes>
+        <AppRoutes />
       </main>
     </div>
   );
 }
 
-// Placeholder until the photographer list and dashboard are built.
-function Home() {
+// These guards only shape the UI. The API enforces every permission itself.
+function AppRoutes() {
   const { user } = useAuth();
-  return <p>{user?.role === "photographer" ? "Your dashboard is coming next." : "Photographers are coming next."}</p>;
+
+  if (!user) {
+    return (
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    );
+  }
+
+  return (
+    <Routes>
+      {user.role === "client" ? (
+        <>
+          <Route path="/" element={<PhotographersPage />} />
+          <Route path="/photographers/:id" element={<PhotographerPage />} />
+        </>
+      ) : (
+        <>
+          {/* Placeholder until the dashboard is built. */}
+          <Route path="/" element={<p>Your bookings dashboard is coming next.</p>} />
+          <Route path="/setup" element={<SetupPage />} />
+        </>
+      )}
+      {/* Logging in updates `user`, which redirects away from these pages. */}
+      <Route path="/login" element={<Navigate to="/" replace />} />
+      <Route path="/signup" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<p>Page not found.</p>} />
+    </Routes>
+  );
 }
