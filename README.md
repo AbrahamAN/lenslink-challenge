@@ -32,7 +32,10 @@ No real money or messages are involved.
 | `4000 0000 0000 0002` | Card declined |
 
 Use any future expiry and any 3-digit CVC. Other card numbers are refused.
-Emails are written to the `notifications` table instead of being sent.
+
+Emails and SMS are not sent. Each user reads theirs on the **Messages** page, and the server also logs them.
+Reminders are checked every minute. The demo data includes a booking within 24 hours (client
+`client2@example.com`, photographer `marcus@example.com`), so reminders appear on the first start.
 
 ## Scripts
 
@@ -53,4 +56,5 @@ Deliberately left out of the MVP.
 | Login rate limiting | Password attempts are not limited | `express-rate-limit` on the auth routes |
 | Hide registered emails at signup | Signup says when an email already has an account (login does not) | Email verification, with the same response for new and existing addresses |
 | Payment recovery | A crash between charging and saving would leave a charge without a booking; a failed refund is not retried | The provider's idempotency keys and webhooks, or authorise first and capture after saving |
+| Background jobs | Reminders run on a timer inside the single API process | A shared job queue, needed once there are several servers |
 | Automated UI tests | Only server and business rules are tested; screens are checked by hand | Browser tests for the booking and dashboard flows |

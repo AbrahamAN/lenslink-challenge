@@ -49,6 +49,15 @@ All decisions were proposed with AI help and approved by me before implementatio
 | C19 | No input limits given | Bio 1,000 characters, city 80, hourly rate up to $10,000, 366 blocked dates | Bounds untrusted input well above realistic use |
 | C20 | When a photographer becomes visible | Only after saving a profile | A listing without a rate or session length cannot be booked |
 
+| C21 | The rate changes between viewing and paying | Nothing is charged; the client is asked to reload | A client is never charged a price they did not see |
+| C22 | Which cards the mock gateway accepts | Only the two test cards; anything else is refused | Real card numbers are never accepted by a demo |
+| C23 | A deposit that rounds to zero | At least 1 cent | A card charge cannot be zero |
+| C24 | A client with two bookings at the same time | Allowed, with different photographers | The PRD sets no limit ("can have several bookings") |
+| C25 | Photographer backing out after accepting | *Decline* applies to unreviewed bookings (`declined`); once accepted only *Cancel* is offered (`cancelled`). Both refund in full | Each status says what actually happened |
+| C26 | Whether accepting sends email | Both parties are emailed | The client wants to know their booking was accepted |
+| C27 | What "booking details" means on the public page | Status, date, time, length, address, both names and the masked phone. Not the note, prices or emails | Enough for a venue or planner, without private or financial data |
+| C28 | Where mocked messages can be read | A *Messages* page per user, plus the server console | Reviewers can check notifications without a mail provider |
+
 ## Questions I would ask the client
 1. Should a booking be binding immediately, or only after the photographer accepts it?
 2. Does the public link really need the client's phone number?
