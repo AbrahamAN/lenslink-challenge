@@ -3,17 +3,10 @@ import { availabilitySchema, type Availability } from "../../../shared/photograp
 import { api } from "../../api";
 import { Button, ErrorMessage, Field, SuccessMessage } from "../../components/ui";
 import { formatDate } from "../../format";
-
-const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-
-type Day = { weekday: number; works: boolean; start: string; end: string };
+import { toWindows, WEEKDAYS, type Day } from "./windows";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const toClock = (minute: number) => `${pad(Math.floor(minute / 60) % 24)}:${pad(minute % 60)}`;
-const toMinute = (clock: string) => {
-  const [hours, minutes] = clock.split(":").map(Number);
-  return (hours ?? 0) * 60 + (minutes ?? 0);
-};
 
 export function AvailabilityForm({ availability }: { availability: Availability }) {
   const [days, setDays] = useState<Day[]>(() =>
@@ -51,13 +44,13 @@ export function AvailabilityForm({ availability }: { availability: Availability 
   const save = async (event: FormEvent) => {
     event.preventDefault();
     setError("");
-    const parsed = availabilitySchema.safeParse({
-      windows: days
-        .filter((d) => d.works)
-        // An end time of 00:00 means midnight at the end of the day.
-        .map((d) => ({ weekday: d.weekday, startMinute: toMinute(d.start), endMinute: toMinute(d.end) || 24 * 60 })),
-      blockedDates: blocked,
-    });
+    setSaved(false);
+    const hours = toWindows(days);
+    if ("error" in hours) {
+      setError(hours.error);
+      return;
+    }
+    const parsed = availabilitySchema.safeParse({ windows: hours.windows, blockedDates: blocked });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check your availability");
       return;
