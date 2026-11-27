@@ -22,6 +22,18 @@ All use the password `demo1234`.
 | Client | `client@example.com`, `client2@example.com` |
 | Photographer | `ana@example.com`, `marcus@example.com` |
 
+## Demo payments and email
+
+No real money or messages are involved.
+
+| Card number | Result |
+|---|---|
+| `4242 4242 4242 4242` | Deposit paid |
+| `4000 0000 0000 0002` | Card declined |
+
+Use any future expiry and any 3-digit CVC. Other card numbers are refused.
+Emails are written to the `notifications` table instead of being sent.
+
 ## Scripts
 
 | Command | Purpose |
@@ -40,4 +52,5 @@ Deliberately left out of the MVP.
 |---|---|---|
 | Login rate limiting | Password attempts are not limited | `express-rate-limit` on the auth routes |
 | Hide registered emails at signup | Signup says when an email already has an account (login does not) | Email verification, with the same response for new and existing addresses |
+| Payment recovery | A crash between charging and saving would leave a charge without a booking; a failed refund is not retried | The provider's idempotency keys and webhooks, or authorise first and capture after saving |
 | Automated UI tests | Only server and business rules are tested; screens are checked by hand | Browser tests for the booking and dashboard flows |

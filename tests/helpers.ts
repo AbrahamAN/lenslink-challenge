@@ -1,11 +1,12 @@
 import type { AddressInfo } from "node:net";
 import { createApp } from "../src/server/app";
 import { createDb } from "../src/server/db/client";
+import type { PaymentGateway } from "../src/server/payments/gateway";
 
 /** A real HTTP server on a free port, backed by a fresh in-memory database. */
-export async function startTestServer() {
+export async function startTestServer(gateway?: PaymentGateway) {
   const db = createDb(":memory:");
-  const server = createApp(db).listen(0);
+  const server = createApp(db, gateway).listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
   const baseUrl = `http://localhost:${(server.address() as AddressInfo).port}`;
 

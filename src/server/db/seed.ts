@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { priceSession } from "../domain/pricing";
+import { priceSession } from "../../shared/pricing";
 import { createShareToken } from "../domain/tokens";
 import { hashPassword } from "../services/auth";
 import type { Db } from "./client";

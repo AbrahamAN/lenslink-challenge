@@ -4,11 +4,13 @@ import express from "express";
 import type { Db } from "./db/client";
 import { errorHandler, HttpError } from "./http/errors";
 import { authenticate } from "./http/session";
+import { mockGateway, type PaymentGateway } from "./payments/gateway";
 import { authRoutes } from "./routes/auth";
+import { bookingRoutes } from "./routes/bookings";
 import { browseRoutes, ownProfileRoutes } from "./routes/photographers";
 
-/** The database is injected so tests can run against an in-memory one. */
-export function createApp(db: Db) {
+/** Dependencies are injected so tests can use an in-memory database and a fake gateway. */
+export function createApp(db: Db, gateway: PaymentGateway = mockGateway) {
   const app = express();
   app.disable("x-powered-by");
   app.use(express.json({ limit: "10kb" }));
@@ -23,6 +25,7 @@ export function createApp(db: Db) {
   app.use("/api/auth", authRoutes(db));
   app.use("/api/photographer", ownProfileRoutes(db));
   app.use("/api/photographers", browseRoutes(db));
+  app.use("/api/bookings", bookingRoutes(db, gateway));
 
   app.use("/api", () => {
     throw new HttpError(404, "Not found");
