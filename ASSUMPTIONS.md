@@ -39,6 +39,10 @@ All decisions were proposed with AI help and approved by me before implementatio
 | C11 | Slot rules undefined | One window per weekday, 30-minute start steps, no travel buffer, 24h minimum notice, 60-day horizon. Blocking a date does not cancel existing bookings | Smallest rule set that avoids surprising bookings |
 | C12 | "Changed" and "completed" undefined | No rescheduling; "changed" means a status change. "Completed" is derived once the end time has passed | No rescheduling flow is described; a derived status needs no background job |
 
+| C13 | "Session lengths offered" has no allowed values | Photographers tick any of 30, 60, 90, 120, 180 or 240 minutes | No odd durations, and all fit the 30-minute start steps |
+| C14 | Unclear whether browsing needs an account | Only logged-in clients can browse photographers and availability | Follows the role table; only the share link is described as working without login |
+| C15 | Weekly hours change while bookings exist | Existing bookings are kept; the photographer can decline or cancel them with a full refund | Same rule as blocked dates (C11); a confirmed booking is never changed silently |
+
 ## Questions I would ask the client
 1. Should a booking be binding immediately, or only after the photographer accepts it?
 2. Does the public link really need the client's phone number?

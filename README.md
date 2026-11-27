@@ -31,3 +31,13 @@ All use the password `demo1234`.
 | `npm test` | Run tests |
 | `npm run db:reset` | Replace all data with fresh demo data |
 | `npm run db:generate` | Create a migration after a schema change |
+
+## Possible improvements
+
+Deliberately left out of the MVP.
+
+| Improvement | Current behaviour | What it would take |
+|---|---|---|
+| Login rate limiting | Password attempts are not limited | `express-rate-limit` on the auth routes |
+| Hide registered emails at signup | Signup says when an email already has an account (login does not) | Email verification, with the same response for new and existing addresses |
+| Automated UI tests | Only server and business rules are tested; screens are checked by hand | Browser tests for the booking and dashboard flows |
