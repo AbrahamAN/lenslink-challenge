@@ -1,10 +1,11 @@
-import { and, asc, eq, gt } from "drizzle-orm";
+import { and, asc, count, eq, gt, sql } from "drizzle-orm";
 import type { Availability, OpenDay, Photographer, ProfileInput } from "../../shared/photographer";
 import type { Db } from "../db/client";
 import {
   blockedDates,
   bookings,
   photographerProfiles,
+  reviews,
   sessionLengths,
   users,
   weeklyAvailability,
@@ -36,10 +37,26 @@ function queryPhotographers(db: Db, id?: number): Photographer[] {
     .orderBy(asc(sessionLengths.minutes))
     .all();
 
-  return profiles.map((profile) => ({
-    ...profile,
-    sessionLengths: lengths.filter((l) => l.photographerId === profile.id).map((l) => l.minutes),
-  }));
+  const ratings = db
+    .select({
+      photographerId: bookings.photographerId,
+      average: sql<number>`avg(${reviews.rating})`,
+      count: count(),
+    })
+    .from(reviews)
+    .innerJoin(bookings, eq(bookings.id, reviews.bookingId))
+    .where(id === undefined ? undefined : eq(bookings.photographerId, id))
+    .groupBy(bookings.photographerId)
+    .all();
+
+  return profiles.map((profile) => {
+    const rating = ratings.find((r) => r.photographerId === profile.id);
+    return {
+      ...profile,
+      sessionLengths: lengths.filter((l) => l.photographerId === profile.id).map((l) => l.minutes),
+      rating: rating ? { average: rating.average, count: rating.count } : null,
+    };
+  });
 }
 
 export const listPhotographers = (db: Db) => queryPhotographers(db);

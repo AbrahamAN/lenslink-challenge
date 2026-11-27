@@ -2,11 +2,13 @@ import { Router } from "express";
 import { z } from "zod";
 import { bookingSchema } from "../../shared/booking";
 import { BOOKING_ACTIONS } from "../../shared/lifecycle";
+import { reviewSchema } from "../../shared/review";
 import type { Db } from "../db/client";
 import { requireUser } from "../http/session";
 import type { PaymentGateway } from "../payments/gateway";
 import { changeBooking, createBooking, getBooking, getSharedBooking, listBookings } from "../services/bookings";
 import { listMessages } from "../services/notifications";
+import { createReview } from "../services/reviews";
 
 const params = z.object({ id: z.coerce.number().int().positive() });
 const actionParams = params.extend({ action: z.enum(BOOKING_ACTIONS) });
@@ -27,6 +29,13 @@ export function bookingRoutes(db: Db, gateway: PaymentGateway) {
   router.get("/:id", (req, res) => {
     const user = requireUser(res);
     res.json({ booking: getBooking(db, params.parse(req.params).id, user.id) });
+  });
+
+  // Must come before "/:id/:action", which would otherwise claim this path.
+  router.post("/:id/review", (req, res) => {
+    const client = requireUser(res, "client");
+    const { id } = params.parse(req.params);
+    res.status(201).json({ booking: createReview(db, client, id, reviewSchema.parse(req.body)) });
   });
 
   router.post("/:id/:action", async (req, res) => {

@@ -44,6 +44,8 @@ export const photographerProfiles = sqliteTable(
     city: text("city").notNull(),
     hourlyRateCents: integer("hourly_rate_cents").notNull(),
     timezone: text("timezone").notNull(),
+    /** Secret part of the calendar feed address, created when first requested. */
+    calendarToken: text("calendar_token").unique(),
   },
   () => [check("profiles_rate_check", sql.raw("hourly_rate_cents > 0"))],
 );
@@ -146,6 +148,20 @@ export const payments = sqliteTable(
     check("payments_type_check", oneOf("type", PAYMENT_TYPES)),
     check("payments_amount_check", sql.raw("amount_cents > 0")),
   ],
+);
+
+export const reviews = sqliteTable(
+  "reviews",
+  {
+    // The booking is the key, so a session can be reviewed only once.
+    bookingId: integer("booking_id")
+      .primaryKey()
+      .references(() => bookings.id, { onDelete: "cascade" }),
+    rating: integer("rating").notNull(),
+    text: text("text").notNull(),
+    createdAt: createdAt(),
+  },
+  () => [check("reviews_rating_check", sql.raw("rating between 1 and 5"))],
 );
 
 /** Outbox for the mocked email and SMS providers. */

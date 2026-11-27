@@ -6,7 +6,7 @@ import { isInsideRefundWindow } from "../../shared/booking-rules";
 import { availableActions, displayStatus, type BookingAction } from "../../shared/lifecycle";
 import { priceSession } from "../../shared/pricing";
 import type { Db } from "../db/client";
-import { bookings, payments, photographerProfiles, users } from "../db/schema";
+import { bookings, payments, photographerProfiles, reviews, users } from "../db/schema";
 import { maskPhone } from "../domain/phone";
 import { createShareToken } from "../domain/tokens";
 import { HttpError } from "../http/errors";
@@ -22,6 +22,7 @@ export function queryBookings(db: Db, where: SQL | undefined) {
     .select({
       booking: bookings,
       refundedCents: payments.amountCents,
+      review: { rating: reviews.rating, text: reviews.text },
       timezone: photographerProfiles.timezone,
       clientName: clients.name,
       clientEmail: clients.email,
@@ -33,6 +34,7 @@ export function queryBookings(db: Db, where: SQL | undefined) {
     .innerJoin(clients, eq(clients.id, bookings.clientId))
     .innerJoin(photographers, eq(photographers.id, bookings.photographerId))
     .leftJoin(payments, and(eq(payments.bookingId, bookings.id), eq(payments.type, "refund")))
+    .leftJoin(reviews, eq(reviews.bookingId, bookings.id))
     .where(where)
     .orderBy(asc(bookings.startsAt))
     .all();
@@ -41,9 +43,10 @@ export function queryBookings(db: Db, where: SQL | undefined) {
 type Row = ReturnType<typeof queryBookings>[number];
 
 /** Lists fields explicitly so internal columns never leak into responses. */
-export function toBooking({ booking, timezone, clientName, photographerName, refundedCents }: Row): Booking {
+export function toBooking({ booking, timezone, clientName, photographerName, refundedCents, review }: Row): Booking {
   return {
     refundedCents: refundedCents ?? 0,
+    review,
     id: booking.id,
     shareToken: booking.shareToken,
     status: booking.status,

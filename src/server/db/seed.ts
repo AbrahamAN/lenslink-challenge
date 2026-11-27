@@ -9,6 +9,7 @@ import {
   notifications,
   payments,
   photographerProfiles,
+  reviews,
   sessionLengths,
   sessions,
   users,
@@ -46,6 +47,7 @@ export async function seed(db: Db) {
     // Children first, to respect foreign keys.
     for (const table of [
       notifications,
+      reviews,
       payments,
       bookings,
       blockedDates,
@@ -113,6 +115,7 @@ export async function seed(db: Db) {
       note: string;
       accepted?: boolean;
       cancelledByClient?: boolean;
+      review?: { rating: number; text: string };
     }) => {
       const price = priceSession(input.rateCents, input.minutes);
       const booking = tx
@@ -135,6 +138,11 @@ export async function seed(db: Db) {
         .returning()
         .get();
 
+      if (input.review) {
+        tx.insert(reviews)
+          .values({ bookingId: booking.id, ...input.review })
+          .run();
+      }
       const payment = { bookingId: booking.id, amountCents: price.depositCents, cardLast4: "4242" };
       tx.insert(payments)
         .values({ ...payment, type: "deposit", providerRef: `mock_seed_dep_${booking.id}` })
@@ -149,7 +157,18 @@ export async function seed(db: Db) {
     const withMarcus = { photographerId: marcus.id, rateCents: 15_000 };
     const withAna = { photographerId: ana.id, rateCents: 12_000 };
 
-    // Completed.
+    // Completed and reviewed.
+    addBooking({
+      ...withMarcus,
+      clientId: david.id,
+      start: nextDay(MARCUS_ZONE, -14, EVERY_DAY).set({ hour: 15 }),
+      minutes: 60,
+      location: "High Line, New York",
+      note: "Personal brand portraits, 1 person",
+      accepted: true,
+      review: { rating: 5, text: "On time, easy to work with, and great photos." },
+    });
+    // Completed, waiting for the client's review.
     addBooking({
       ...withMarcus,
       clientId: carla.id,

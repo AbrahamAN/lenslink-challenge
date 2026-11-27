@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { BookingStatus, NotificationChannel, Role } from "./domain";
 import type { DisplayStatus } from "./lifecycle";
+import type { ReviewInput } from "./review";
 
 const phone = z
   .string()
@@ -64,6 +65,7 @@ export type Booking = {
   cancelledBy: Role | null;
   /** 0 unless the deposit has been refunded. */
   refundedCents: number;
+  review: ReviewInput | null;
 };
 
 /** Everything the public share link reveals (ASSUMPTIONS C2, C27). */

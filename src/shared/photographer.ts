@@ -55,6 +55,8 @@ export type Photographer = {
   hourlyRateCents: number;
   timezone: string;
   sessionLengths: number[];
+  /** null until the first review. */
+  rating: { average: number; count: number } | null;
 };
 
 /** A local calendar date and its bookable start times as UTC ISO strings. */

@@ -30,5 +30,5 @@ export async function startTestServer(gateway?: PaymentGateway) {
     };
   };
 
-  return { db, request, close: () => server.close() };
+  return { db, baseUrl, request, close: () => server.close() };
 }
