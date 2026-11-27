@@ -43,6 +43,12 @@ All decisions were proposed with AI help and approved by me before implementatio
 | C14 | Unclear whether browsing needs an account | Only logged-in clients can browse photographers and availability | Follows the role table; only the share link is described as working without login |
 | C15 | Weekly hours change while bookings exist | Existing bookings are kept; the photographer can decline or cancel them with a full refund | Same rule as blocked dates (C11); a confirmed booking is never changed silently |
 
+| C16 | Where 30-minute start steps begin | Counted from the window start: a 09:15 window offers 09:15, 09:45, … | Honours any opening time the photographer sets |
+| C17 | A local time that happens twice when clocks go back | Offered once, at its first occurrence | Avoids two identical-looking options |
+| C18 | How to enter a window ending at midnight | An end time of `00:00` means the end of the day | Time inputs cannot express 24:00 |
+| C19 | No input limits given | Bio 1,000 characters, city 80, hourly rate up to $10,000, 366 blocked dates | Bounds untrusted input well above realistic use |
+| C20 | When a photographer becomes visible | Only after saving a profile | A listing without a rate or session length cannot be booked |
+
 ## Questions I would ask the client
 1. Should a booking be binding immediately, or only after the photographer accepts it?
 2. Does the public link really need the client's phone number?
