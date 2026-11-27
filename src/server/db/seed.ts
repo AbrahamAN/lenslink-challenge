@@ -1,7 +1,7 @@
-import bcrypt from "bcrypt";
 import { DateTime } from "luxon";
 import { priceSession } from "../domain/pricing";
 import { createShareToken } from "../domain/tokens";
+import { hashPassword } from "../services/auth";
 import type { Db } from "./client";
 import {
   blockedDates,
@@ -32,7 +32,7 @@ function nextDay(zone: string, daysAhead: number, weekdays: number[]) {
 
 /** Replaces all data. Dates are relative to now, so the demo never goes stale. */
 export async function seed(db: Db) {
-  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  const passwordHash = await hashPassword(DEMO_PASSWORD);
 
   db.transaction((tx) => {
     // Children first, to respect foreign keys.
