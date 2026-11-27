@@ -13,7 +13,10 @@ npm run dev
 ```
 
 Open http://localhost:5173. The first start creates `data/lenslink.db` and fills it with demo data.
-Ports 5173 and 3001 must be free. npm may warn about install scripts; the app runs without them.
+Ports 5173 and 3001 must be free.
+
+`.npmrc` turns install scripts off on purpose: the native packages (`better-sqlite3`, `bcrypt`) ship
+prebuilt binaries, and no C++ compiler is needed. The fresh install was verified on Windows x64 only.
 
 ## Try both roles
 
