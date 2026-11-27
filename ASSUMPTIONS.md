@@ -1,0 +1,46 @@
+# Assumptions
+
+Where the PRD was unclear or contradicted itself, this records the problem, the decision and the reason.
+All decisions were proposed with AI help and approved by me before implementation (27 Nov 2026).
+
+## Contradictions
+
+### C1. Instant confirmation vs. accept/decline
+- **Problem:** §4 says bookings are confirmed instantly. §5 says the photographer accepts or declines each request.
+- **Decision:** a booking is `confirmed` immediately and holds the slot. *Accept* records `accepted_at`. *Decline* is allowed before the session, refunds the deposit in full and notifies the client.
+- **Why:** it satisfies both sections ("accepted bookings *stay* on the calendar"). The alternative, a `pending` state, breaks §4 and needs an expiry rule.
+- **Trade-off:** a confirmation can still be revoked by the photographer.
+
+### C2. Public share link vs. privacy
+- **Problem:** §7 shows the address, time and client phone number without login, and gives `/booking/1234` as the example. Sequential IDs can be enumerated.
+- **Decision:** the link is `/booking/<random 128-bit token>`, read-only and `noindex`.
+- **Why:** it still meets "anyone with the link" without exposing every booking to anyone who counts upwards.
+- **Open:** whether the phone number is shown in full or masked.
+
+### C3. "Everything is required" vs. the time box
+- **Problem:** §8 requires everything (plus calendar sync, SMS and reviews) while §1 prefers a smaller scope done well.
+- **Decision:** the booking, payment-rule and dashboard flows are built and tested. Card payments, email and SMS use real logic behind fake providers. Calendar sync (`.ics` feed) and reviews are built only if time remains.
+- **Why:** the core flows prove the product goal; third-party integrations cost the most time for the least evidence.
+
+### C4. Deployment
+- **Problem:** the submission steps ask for a "link to app", but another line says deployment is optional.
+- **Decision:** treat it as optional and build local-first.
+- **Why:** "anyone should be able to run it locally from your README" is stated unambiguously.
+
+## Gaps filled
+
+| ID | Gap in the PRD | Decision | Why |
+|---|---|---|---|
+| C6 | Share page and SMS need a phone number that nothing collects; signup omits the name | Name collected at signup, phone required on the booking form | Collects each value where it is first needed |
+| C7 | No payment provider, currency or total price | Mock gateway with test cards, USD, total = hourly rate × duration, stored on the booking in cents. Card numbers are never stored | No keys or setup for reviewers; later rate changes don't alter old bookings |
+| C8 | 48-hour rule edge cases | Full refund with 48h or more remaining. Later cancellation is allowed but forfeits the deposit. No cancellation after the start. Bookings made under 48h ahead warn that the deposit is non-refundable | Literal reading of "up to 48 hours before", made explicit to the client |
+| C9 | Photographer cancellation appears only in §6 | Allowed before the start, always with a full refund | Matches §6 |
+| C10 | No time zone | Each photographer has an IANA time zone; times are stored in UTC and shown in that zone | Sessions happen on location, in local time |
+| C11 | Slot rules undefined | One window per weekday, 30-minute start steps, no travel buffer, 24h minimum notice, 60-day horizon. Blocking a date does not cancel existing bookings | Smallest rule set that avoids surprising bookings |
+| C12 | "Changed" and "completed" undefined | No rescheduling; "changed" means a status change. "Completed" is derived once the end time has passed | No rescheduling flow is described; a derived status needs no background job |
+
+## Questions I would ask the client
+1. Should a booking be binding immediately, or only after the photographer accepts it?
+2. Does the public link really need the client's phone number?
+3. Which payment provider and currency should be used?
+4. Is rescheduling expected?
