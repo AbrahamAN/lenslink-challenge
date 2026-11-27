@@ -30,6 +30,14 @@ function nextDay(zone: string, daysAhead: number, weekdays: number[]) {
   return day;
 }
 
+/** A session in the next day (08:00 to 19:00 local), so the demo always has a reminder due. */
+function startingSoon(zone: string) {
+  const soon = DateTime.now().setZone(zone).plus({ hours: 3 }).startOf("hour");
+  if (soon.hour < 8) return soon.set({ hour: 8 });
+  if (soon.hour > 19) return soon.plus({ days: 1 }).set({ hour: 8 });
+  return soon;
+}
+
 /** Replaces all data. Dates are relative to now, so the demo never goes stale. */
 export async function seed(db: Db) {
   const passwordHash = await hashPassword(DEMO_PASSWORD);
@@ -149,6 +157,16 @@ export async function seed(db: Db) {
       minutes: 60,
       location: "Bryant Park, New York",
       note: "Team headshots, 4 people",
+      accepted: true,
+    });
+    // Within 24 hours: receives its reminder as soon as the server starts.
+    addBooking({
+      ...withMarcus,
+      clientId: david.id,
+      start: startingSoon(MARCUS_ZONE),
+      minutes: 30,
+      location: "Washington Square Park",
+      note: "Headshot, 1 person",
       accepted: true,
     });
     // Tomorrow: always inside the 48-hour non-refundable window.
