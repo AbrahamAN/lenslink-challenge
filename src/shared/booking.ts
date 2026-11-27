@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { BookingStatus, Role } from "./domain";
+import type { BookingStatus, NotificationChannel, Role } from "./domain";
+import type { DisplayStatus } from "./lifecycle";
 
 const phone = z
   .string()
@@ -61,4 +62,22 @@ export type Booking = {
   depositCents: number;
   acceptedAt: string | null;
   cancelledBy: Role | null;
+  /** 0 unless the deposit has been refunded. */
+  refundedCents: number;
+};
+
+/** Everything the public share link reveals (ASSUMPTIONS C2, C27). */
+export type SharedBooking = Pick<
+  Booking,
+  "startsAt" | "endsAt" | "timezone" | "location" | "clientName" | "photographerName"
+> & { status: DisplayStatus; maskedPhone: string };
+
+/** A mocked email or SMS addressed to the logged-in user. */
+export type Message = {
+  id: number;
+  channel: NotificationChannel;
+  recipient: string;
+  subject: string;
+  body: string;
+  createdAt: string;
 };

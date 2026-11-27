@@ -6,7 +6,7 @@ import { errorHandler, HttpError } from "./http/errors";
 import { authenticate } from "./http/session";
 import { mockGateway, type PaymentGateway } from "./payments/gateway";
 import { authRoutes } from "./routes/auth";
-import { bookingRoutes } from "./routes/bookings";
+import { bookingRoutes, messageRoutes, sharedRoutes } from "./routes/bookings";
 import { browseRoutes, ownProfileRoutes } from "./routes/photographers";
 
 /** Dependencies are injected so tests can use an in-memory database and a fake gateway. */
@@ -26,6 +26,8 @@ export function createApp(db: Db, gateway: PaymentGateway = mockGateway) {
   app.use("/api/photographer", ownProfileRoutes(db));
   app.use("/api/photographers", browseRoutes(db));
   app.use("/api/bookings", bookingRoutes(db, gateway));
+  app.use("/api/shared", sharedRoutes(db));
+  app.use("/api/messages", messageRoutes(db));
 
   app.use("/api", () => {
     throw new HttpError(404, "Not found");
