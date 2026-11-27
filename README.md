@@ -15,7 +15,7 @@ Open http://localhost:5173. The first start creates `data/lenslink.db` and fills
 
 ## Demo accounts
 
-All use the password `demo1234` (login screen not built yet).
+All use the password `demo1234`.
 
 | Role | Email |
 |---|---|
