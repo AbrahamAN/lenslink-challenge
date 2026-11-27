@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import type { Photographer } from "../../../shared/photographer";
+import { Rating } from "../../components/Rating";
 import { Loading, Select } from "../../components/ui";
 import { formatLength, formatMoney } from "../../format";
 import { useApi } from "../../useApi";
 import { BookingForm } from "./BookingForm";
+import { Reviews } from "./Reviews";
 import { SlotPicker } from "./SlotPicker";
 
 export function PhotographerPage() {
@@ -31,6 +33,7 @@ function Profile({ photographer }: { photographer: Photographer }) {
         <p className="text-slate-600">
           {photographer.city} · {formatMoney(photographer.hourlyRateCents)}/hour
         </p>
+        <Rating rating={photographer.rating} />
         <p className="mt-2">{photographer.bio}</p>
       </div>
       <Select
@@ -64,6 +67,7 @@ function Profile({ photographer }: { photographer: Photographer }) {
           setSlotsVersion((version) => version + 1);
         }}
       />
+      <Reviews photographerId={photographer.id} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { Photographer } from "../../shared/photographer";
+import { Rating } from "../components/Rating";
 import { Loading } from "../components/ui";
 import { formatMoney } from "../format";
 import { useApi } from "../useApi";
@@ -23,6 +24,7 @@ export function PhotographersPage() {
               <p className="text-sm text-slate-600">
                 {p.city} · {formatMoney(p.hourlyRateCents)}/hour
               </p>
+              <Rating rating={p.rating} />
               <p className="mt-2 text-sm">{p.bio}</p>
             </Link>
           </li>

@@ -9,6 +9,7 @@ import { Loading, SuccessMessage } from "../components/ui";
 import { formatDateTime, formatMoney, formatTime } from "../format";
 import { useApi } from "../useApi";
 import { BookingActions } from "./BookingActions";
+import { BookingReview } from "./BookingReview";
 import { ShareLink } from "./ShareLink";
 
 /** One booking, for its client or photographer. Doubles as the confirmation screen. */
@@ -62,6 +63,7 @@ export function BookingPage() {
         ]}
       />
       <BookingActions booking={booking} role={user.role} onChanged={reload} />
+      <BookingReview booking={booking} role={user.role} onReviewed={reload} />
       <ShareLink token={booking.shareToken} />
     </div>
   );
